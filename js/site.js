@@ -1,8 +1,9 @@
 /* ==========================================================================
-   SURMA COLLECTIVE — the three things on the site that need a script
+   SURMA COLLECTIVE — the four things on the site that need a script
    1. The header gets a little shorter once the page is scrolled
-   2. A work opens large over the page when it is clicked
-   3. The contact form sends its message and says "Sent!" or "Error"
+   2. On tablets and phones, the three lines open and close the menu
+   3. A work opens large over the page when it is clicked
+   4. The contact form sends its message and says "Sent!" or "Error"
    ========================================================================== */
 
 /* CONTACT FORM SETTINGS -----------------------------------------------------
@@ -26,7 +27,45 @@ var FORM_SUBJECT = 'New message from the Surma Collective website';
   onScroll();
 
 
-  /* 2. ENLARGED WORK ------------------------------------------------------ */
+  /* 2. MENU BUTTON (tablets and phones) ----------------------------------- */
+
+  var siteHeader = document.querySelector('.site-header');
+  var menuButton = document.querySelector('.menu-button');
+  var menu = document.getElementById('site-nav');
+  if (siteHeader && menuButton && menu) {
+    var menuIsOpen = function () { return root.classList.contains('menu-open'); };
+    var setMenu = function (open) {
+      root.classList.toggle('menu-open', open);
+      menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    menuButton.addEventListener('click', function () { setMenu(!menuIsOpen()); });
+
+    // pressing anywhere else on the page closes it again
+    var closeIfOutside = function (event) {
+      if (menuIsOpen() && !siteHeader.contains(event.target)) { setMenu(false); }
+    };
+    document.addEventListener('pointerdown', closeIfOutside);
+    document.addEventListener('click', closeIfOutside);
+
+    // so does choosing a page, the Escape key, turning a tablet on its side, or coming back with the Back button
+    menu.addEventListener('click', function (event) {
+      if (event.target.closest('a')) { setMenu(false); }
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && menuIsOpen()) {
+        setMenu(false);
+        menuButton.focus();
+      }
+    });
+    window.addEventListener('resize', function () {
+      if (menuIsOpen() && window.getComputedStyle(menuButton).display === 'none') { setMenu(false); }
+    });
+    window.addEventListener('pageshow', function () { setMenu(false); });
+  }
+
+
+  /* 3. ENLARGED WORK ------------------------------------------------------ */
 
   var workLinks = document.querySelectorAll('.work__link');
   if (workLinks.length) {
@@ -84,7 +123,7 @@ var FORM_SUBJECT = 'New message from the Surma Collective website';
   }
 
 
-  /* 3. CONTACT FORM ------------------------------------------------------- */
+  /* 4. CONTACT FORM ------------------------------------------------------- */
 
   var form = document.querySelector('.contact__form');
   if (form) {

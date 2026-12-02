@@ -199,6 +199,41 @@ main, .site-footer { animation: page-fade-in 0.7s ease-out both; }
 .site-nav .site-nav__icon { display: block; position: relative; top: 2px; margin-left: 6px; color: var(--icon); line-height: 0; }
 .site-nav__icon svg { display: block; width: 22px; height: 25px; }
 
+/* The three lines that open the menu on tablets and phones. Hidden on computers (see section 11). */
+.menu-button {
+  display: none;
+  flex: none;
+  position: relative;
+  top: 1px;
+  width: 44px; height: 44px;           /* a comfortable size for a finger; the lines themselves are smaller */
+  margin-right: -8px;                  /* so the lines, not the invisible button, line up with the page edge */
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.menu-button__lines,
+.menu-button__lines::before,
+.menu-button__lines::after {
+  position: absolute;
+  left: 8px;
+  width: 28px; height: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.menu-button__lines { top: 21px; }
+.menu-button__lines::before { content: ""; left: 0; top: -9px; }
+.menu-button__lines::after { content: ""; left: 0; top: 9px; }
+/* when the menu is open the three lines become a cross */
+.menu-open .menu-button__lines { background-color: transparent; }
+.menu-open .menu-button__lines::before { transform: translateY(9px) rotate(45deg); }
+.menu-open .menu-button__lines::after { transform: translateY(-9px) rotate(-45deg); }
+
 .site-footer { flex: none; }
 
 .site-footer__main {
@@ -452,24 +487,57 @@ textarea.field__input { height: 90.5px; min-height: 60px; resize: vertical; }
   :root { --side: clamp(20px, 4.5vw, 44px); }
 }
 
-/* Below 960px (tablets held upright, phones): the menu drops under the name, and the header stops shrinking */
+/* Below 960px (tablets held upright, phones): the header can no longer hold the menu, so it becomes
+   three lines on the right. Pressing them drops the menu down underneath, on its own white panel. */
 @media (max-width: 959px) {
   :root {
+    --logo-size: clamp(20px, calc((100vw - 92px) / 10.3), 39px);   /* full size on tablets, shrinks to fit phones */
+  }
+  .site-header { padding: 0 var(--side); }
+  .menu-button { display: block; }
+
+  .site-nav {
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    padding: 8px var(--side) 22px;
+    background: var(--menu-bg, #ffffff);
+    border-bottom: 1px solid #e4e4e4;
+    box-shadow: 0 18px 30px -22px rgba(0, 0, 0, 0.28);
+    /* closed: */
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+  .menu-open .site-nav {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .site-nav a { display: block; padding: 15px 0 15px 32px; }
+  .site-nav .site-nav__icon { top: 0; margin: 0; padding: 12px 0 12px 32px; }
+
+  /* If a visitor's browser has scripts switched off (very rare) the button cannot work,
+     so the menu simply sits on a second line under the name instead. */
+  :root:not(.js) {
     --logo-size: clamp(22px, 7.4vw, 34px);
     --header-h: calc(var(--logo-size) + 66px);
     --header-h-scrolled: var(--header-h);
   }
-  .site-header {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 16px;
-    padding: 0 var(--side);
-    transition: none;
+  :root:not(.js) .site-header { flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; transition: none; }
+  :root:not(.js) .menu-button { display: none; }
+  :root:not(.js) .site-nav {
+    position: static; flex-direction: row; align-items: center; gap: clamp(18px, 5vw, 34px);
+    padding: 0; background: none; border: 0; box-shadow: none; font-size: 15px;
+    visibility: visible; opacity: 1; transform: none; transition: none;
   }
-  .site-nav { top: 0; gap: clamp(18px, 5vw, 34px); font-size: 15px; }
-  .site-nav .site-nav__icon { top: 1px; margin-left: 0; }
-  .site-nav__icon svg { width: 19px; height: 22px; }
+  :root:not(.js) .site-nav a { padding: 0; }
+  :root:not(.js) .site-nav .site-nav__icon { top: 1px; }
+  :root:not(.js) .site-nav__icon svg { width: 19px; height: 22px; }
 
   body { font-size: 18px; }
   .home { padding: 60px 0 110px; }
@@ -481,6 +549,18 @@ textarea.field__input { height: 90.5px; min-height: 60px; resize: vertical; }
 
 /* Below 640px (phones) */
 @media (max-width: 639px) {
+  :root.js {
+    --header-h: calc(var(--logo-size) + 50px);     /* a shorter header on phones, and it stops shrinking */
+    --header-h-scrolled: var(--header-h);
+  }
+  .menu-button { top: 0; }
+  .menu-button__lines, .menu-button__lines::before, .menu-button__lines::after { width: 24px; }
+  .menu-button__lines { left: 12px; }
+  .menu-button__lines::before { top: -8px; }
+  .menu-button__lines::after { top: 8px; }
+  .menu-open .menu-button__lines::before { transform: translateY(8px) rotate(45deg); }
+  .menu-open .menu-button__lines::after { transform: translateY(-8px) rotate(-45deg); }
+  .site-nav { font-size: 16px; }
   body { font-size: 17px; }
   .home__title, .exhibition__title { font-size: 26px; }
   .page__heading, .exhibition__label, .works__heading { font-size: 22px; }
@@ -499,6 +579,6 @@ textarea.field__input { height: 90.5px; min-height: 60px; resize: vertical; }
 
 /* Visitors who have asked their device for less motion get no fade and no shrinking header */
 @media (prefers-reduced-motion: reduce) {
-  .site-header { transition: none; }
+  .site-header, .site-nav, .menu-button__lines, .menu-button__lines::before, .menu-button__lines::after { transition: none; }
   main, .site-footer { animation: none; }
 }

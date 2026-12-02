@@ -11,7 +11,8 @@
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=89d076b3">
+  <script>document.documentElement.className = 'js';</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,7 +20,8 @@
   <!-- HEADER: the same on every page -->
   <header class="site-header">
     <a class="logo" href="index.html" aria-label="Surma Collective, home">Surma Collective</a>
-    <nav class="site-nav" aria-label="Main menu">
+    <button class="menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span class="menu-button__lines" aria-hidden="true"></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main menu">
       <a href="exhibitions.html">Exhibitions</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
@@ -62,6 +64,6 @@
     </div>
   </footer>
 
-  <script src="js/site.js" defer></script>
+  <script src="js/site.js?v=a0906d1d" defer></script>
 </body>
 </html>
